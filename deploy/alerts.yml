@@ -1,0 +1,24 @@
+groups:
+  - name: policydesk-alerts
+    rules:
+      - alert: PolicyDeskHighLatency
+        expr: policydesk_query_latency_avg_ms > 2500
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "PolicyDesk query latency exceeded 2.5s"
+      - alert: PolicyDeskPromptInjectionSpike
+        expr: increase(policydesk_security_blocks_total[15m]) > 10
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Elevated prompt injection or unauthorized access attempts"
+      - alert: PolicyDeskTokenBudgetHigh
+        expr: policydesk_monthly_tokens_used > 1800000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Monthly token usage exceeded 90% of budget"

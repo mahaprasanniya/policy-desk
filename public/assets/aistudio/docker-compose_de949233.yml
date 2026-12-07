@@ -1,0 +1,41 @@
+# Local production-like setup:  docker compose up --build
+services:
+  app:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      APP_ENV: dev          # use prod only behind HTTPS
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?set DEMO_PASSWORD in .env}
+      METRICS_TOKEN: ${METRICS_TOKEN:?set METRICS_TOKEN in .env}
+      LLM_PROVIDER: ${LLM_PROVIDER:-offline}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_API_URL: ${LLM_API_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-gemini-3.5-flash-lite}
+    volumes: ["appdata:/srv/var"]
+    restart: unless-stopped
+  worker:
+    build: .
+    command: ["python", "-m", "app.worker"]
+    environment:
+      SECRET_KEY: ${SECRET_KEY}
+      LLM_PROVIDER: ${LLM_PROVIDER:-offline}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_API_URL: ${LLM_API_URL:-}
+    volumes: ["appdata:/srv/var"]
+    depends_on: { app: { condition: service_healthy } }
+    healthcheck: { disable: true }
+    restart: unless-stopped
+  prometheus:
+    image: prom/prometheus
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - 'printf %s "$$METRICS_TOKEN" > /tmp/token && exec /bin/prometheus --config.file=/etc/prometheus/prometheus.yml'
+    environment:
+      METRICS_TOKEN: ${METRICS_TOKEN}
+    volumes:
+      - ./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports: ["127.0.0.1:9090:9090"]
+volumes:
+  appdata:

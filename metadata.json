@@ -1,0 +1,6 @@
+{
+  "name": "PolicyDesk",
+  "description": "AI-powered company policy assistant with cited document answers, helpdesk ticket triage, and enterprise admin analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

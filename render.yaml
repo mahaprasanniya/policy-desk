@@ -1,0 +1,21 @@
+# Render blueprint (infrastructure as code). Free instances sleep when idle and
+# lose local files on restart, so the SQLite data is re-seeded at each start.
+services:
+  - type: web
+    name: policydesk
+    runtime: docker
+    plan: free
+    healthCheckPath: /readyz
+    envVars:
+      - key: APP_ENV
+        value: prod
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEMO_PASSWORD
+        sync: false        # you type it in the dashboard
+      - key: METRICS_TOKEN
+        generateValue: true
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"         # trust the platform's proxy for the client address
+      - key: LLM_PROVIDER
+        value: offline

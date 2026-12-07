@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-ssr/
+web/dist/
+*.local
+.env
+.venv/
+__pycache__/
+*.pyc
+var/
+reports/
+*.db
+*.db-wal
+*.db-shm
